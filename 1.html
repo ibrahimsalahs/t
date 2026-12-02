@@ -1,251 +1,180 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>جدول متابعة المعلمين</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f1f5f9;color:#172033;font-family:Tahoma,Arial,sans-serif}
-header{background:linear-gradient(120deg,#102a43,#176b87);color:white;text-align:center;padding:20px 12px}
-header h1{font-size:21px;margin:0 0 7px}
-header p{font-size:12px;margin:0;color:#d9edf7}
-.container{max-width:1600px;margin:16px auto;padding:0 10px}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:white;padding:12px;border-radius:12px;box-shadow:0 3px 15px #00000008}
-.info{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:bold;flex-wrap:wrap}
-.info span{color:#147d92}
-.refresh{border:0;border-radius:6px;background:#147d92;color:white;padding:5px 9px;font-size:10px;font-weight:bold;cursor:pointer}
-.refresh:disabled{opacity:.5}
-.status{font-size:12px;color:#64748b;margin:12px 3px}
-.table-wrap{overflow:auto;max-height:75vh;background:white;border-radius:12px;box-shadow:0 4px 20px #00000008}
-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:11px}
-th{position:sticky;top:0;background:#173b56;color:white;padding:11px 8px;white-space:nowrap;z-index:2}
-td{padding:10px 8px;border-bottom:1px solid #e8edf3;text-align:center;white-space:nowrap}
-tbody tr:nth-child(even){background:#f7fafc}
-tbody tr:hover{background:#e9f6f8}
-.teacher{font-weight:bold;color:#123c59}
-.sub{color:#334155}
-.time{direction:ltr;font-weight:bold;min-width:85px}
-.time-normal{background:#f8fafc;color:#172033}
-.time-past{background:#ffe0e0!important;color:#8b1111!important;border:1px solid #ffb4b4}
-.time-soon{background:#fff0b3!important;color:#684800!important;border:1px solid #f5d568}
-.time-active{color:#14532d!important;animation:softGlow 2.2s ease-in-out infinite}
-@keyframes softGlow{
-0%,100%{background:#f8fafc;box-shadow:inset 0 0 0 rgba(34,197,94,0)}
-50%{background:#c9f4d7;box-shadow:inset 0 0 8px rgba(34,197,94,.22)}
-}
-.empty{padding:35px;text-align:center;color:#7b8795}
-footer{text-align:center;color:#94a3b8;font-size:10px;padding:14px}
-@media(max-width:600px){
-header{padding:15px 8px}
-header h1{font-size:18px}
-.container{padding:0 6px;margin:10px auto}
-.toolbar{padding:9px}
-.refresh{padding:5px 8px}
-table{font-size:10px}
-th,td{padding:8px 6px}
-.info{font-size:11px}
-}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>إضافة حصة</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+body{min-height:100vh;background:#071019;color:#fff;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-3;background:radial-gradient(circle at 90% 5%,#00c7a044 0,transparent 28%),radial-gradient(circle at 5% 80%,#1976d235 0,transparent 30%),linear-gradient(145deg,#071019,#0d202b 55%,#08141d)}
+.container{width:100%;max-width:900px;margin:auto;padding:25px 17px 50px}
+.card{background:linear-gradient(145deg,#102530,#0b1922);border:1px solid #ffffff0d;border-radius:21px;padding:20px;margin-bottom:18px;box-shadow:0 10px 25px #00000025}
+h1{margin:0 0 20px;text-align:center;font-size:26px}
+h2{margin:0 0 15px;font-size:19px}
+label{display:block;margin-bottom:7px;font-weight:bold;font-size:13px}
+input,select,button{width:100%;height:46px;border-radius:11px;font-family:inherit;font-size:15px}
+input,select{border:1px solid #344866;padding:0 12px;background:#0d1c26;color:#fff;outline:none;-webkit-user-select:text;user-select:text}
+input:focus,select:focus{outline:none;border-color:#00b89e;box-shadow:0 0 0 2px #00b89e18}
+button{border:0;background:linear-gradient(135deg,#008f7a,#1769aa);color:#fff;font-weight:bold;cursor:pointer;padding:0 12px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.form-group{margin-bottom:15px}
+.teacher-data{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.data-box{border:1px solid #ffffff0d;border-radius:12px;padding:12px;background:#0d1c26}
+.data-title{font-size:12px;color:#7f96a5;margin-bottom:7px}
+.data-value{font-weight:bold;min-height:20px;word-break:break-word;color:#fff}
+.status{display:none;margin-top:15px;padding:12px;border-radius:10px;line-height:1.7;font-size:13px}
+.status.success{display:block;background:#123c2a;color:#a7f3d0;border:1px solid #00b89e30}
+.status.error{display:block;background:#431b24;color:#fecaca;border:1px solid #ff826b30}
+.status.loading{display:block;background:#17243a;color:#cbd5e1;border:1px solid #344866}
+.lessons-wrapper{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;border:1px solid #ffffff0d;border-radius:12px;direction:ltr;background:#0d1c26}
+.lessons-table{width:max-content;min-width:100%;border-collapse:collapse;direction:rtl}
+.lessons-table th,.lessons-table td{border:1px solid #ffffff0d;padding:12px;text-align:center;white-space:nowrap;min-width:125px}
+.lessons-table th{background:#123c39;color:#fff}
+.lessons-table td{background:#0d1c26;color:#fff}
+.lesson-number{font-weight:bold;color:#5ee0c7}
+.add-area{margin-top:15px}
+.send-area{margin-top:10px}
+.hidden{display:none!important}
+.clock-button{position:fixed;top:15px;left:15px;z-index:1000;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#008f7a,#1769aa);box-shadow:0 5px 20px #0005;font-size:23px;display:flex;align-items:center;justify-content:center}
+.expired-banner{position:fixed;top:72px;left:12px;right:12px;max-width:750px;margin:auto;z-index:999;background:#102530;border:1px solid #00b89e45;border-radius:16px;padding:15px;box-shadow:0 15px 40px #0008;max-height:75vh;overflow:auto}
+.expired-banner h2{margin-bottom:12px;text-align:center}
+.expired-table-wrapper{width:100%;overflow-x:auto;border:1px solid #ffffff15;border-radius:12px;direction:rtl}
+.expired-table{width:100%;min-width:520px;border-collapse:collapse}
+.expired-table th,.expired-table td{border:1px solid #ffffff15;padding:12px;text-align:center;white-space:nowrap}
+.expired-table th{background:#123c39;color:#5ee0c7;font-size:13px}
+.expired-table td{background:#0d1c26;color:#fff;font-size:13px}
+.expired-table tbody tr{cursor:pointer;transition:background .2s}
+.expired-table tbody tr:hover td{background:#123c39}
+.expired-table tbody tr:active td{background:#1769aa}
+.expired-empty{text-align:center;color:#9ca3af;padding:20px}
+.expired-close{margin-top:12px;background:#344866}
+@media(max-width:700px){.teacher-data{grid-template-columns:repeat(2,1fr)}.container{width:96%;padding:18px 12px 40px}.card{padding:15px;border-radius:18px}.lessons-table th,.lessons-table td{min-width:115px;padding:10px}.expired-banner{padding:10px}.expired-table th,.expired-table td{padding:10px 8px}}
+@media(max-width:420px){.teacher-data{grid-template-columns:1fr}h1{font-size:22px}}
+@media(min-width:700px){.container{padding:35px 25px 60px}.card{padding:24px;border-radius:25px}h1{font-size:32px}h2{font-size:21px}}</style>
 </head>
 <body>
-<header>
-<h1>جدول متابعة المعلمين</h1>
-<p>مواعيد حصص اليوم - أكاديمية البيان</p>
-</header>
-<main class="container">
-<div class="toolbar">
-<div class="info">
-اليوم: <span id="day">—</span>
-| التاريخ: <span id="date">—</span>
-| عدد المعلمين: <span id="count">0</span>
-<button class="refresh" id="refresh" onclick="loadToday(true)">تحديث ↻</button>
+<button class="clock-button" id="expiredClock" type="button" title="الحصص المنتهية">🕒</button>
+<div class="expired-banner hidden" id="expiredBanner">
+<h2>الحصص المنتهية</h2>
+<div class="expired-table-wrapper">
+<table class="expired-table">
+<thead>
+<tr>
+<th>اسم المعلم</th>
+<th>المادة</th>
+<th>اسم الطالب</th>
+<th>الموعد</th>
+</tr>
+</thead>
+<tbody id="expiredTableBody"></tbody>
+</table>
+</div>
+<button class="expired-close" id="expiredClose" type="button">إغلاق</button>
+</div>
+<div class="container">
+<div class="card">
+<h1>إضافة حصة</h1>
+<div class="form-group">
+<label for="teacherId">اى دى المعلم</label>
+<input id="teacherId" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب اى دى المعلم">
+</div>
+<button id="teacherSendButton" type="button">إرسال</button>
+<div id="teacherResponse" class="status"></div>
+</div>
+<div id="teacherCard" class="card hidden">
+<h2>بيانات المعلم</h2>
+<div class="teacher-data">
+<div class="data-box">
+<div class="data-title">اسم المعلم</div>
+<div id="teacherName" class="data-value"></div>
+</div>
+<div class="data-box">
+<div class="data-title">كود المعلم</div>
+<div id="teacherCode" class="data-value"></div>
+</div>
+<div class="data-box">
+<div class="data-title">المادة</div>
+<div id="teacherSubject" class="data-value"></div>
+</div>
+<div class="data-box">
+<div class="data-title">واتساب</div>
+<div id="teacherWhatsapp" class="data-value"></div>
 </div>
 </div>
-<div class="status" id="status">جاري تحميل البيانات...</div>
-<div class="table-wrap">
-<table>
-<thead id="head"></thead>
-<tbody id="body">
-<tr><td class="empty">جاري التحميل</td></tr>
+</div>
+<div id="subscriptionCard" class="card hidden">
+<h2>اختيار الاشتراك</h2>
+<div class="form-group">
+<label for="subscriptionSelect">الطالب والاشتراك</label>
+<select id="subscriptionSelect">
+<option value="">اختر الطالب والاشتراك</option>
+</select>
+</div>
+<div id="subscriptionResponse" class="status"></div>
+</div>
+<div id="lessonsCard" class="card hidden">
+<h2>حصص الطالب</h2>
+<div class="lessons-wrapper">
+<table class="lessons-table">
+<thead>
+<tr id="lessonsHead"></tr>
+</thead>
+<tbody>
+<tr id="lessonsBody"></tr>
 </tbody>
 </table>
 </div>
-<footer>الأحمر: انتهى الموعد | الأصفر: باقي أقل من نصف ساعة | الأخضر: الحصة جارية</footer>
-</main>
+<div class="add-area">
+<button id="addLessonButton" type="button">إضافة الحصة الجديدة</button>
+</div>
+<div id="sendArea" class="send-area hidden">
+<button id="sendLessonButton" type="button">إرسال الحصة</button>
+</div>
+<div id="lessonResponse" class="status"></div>
+</div>
+</div>
 <script>
-const API_URL="https://script.google.com/macros/s/AKfycbx76bfzCCjjb3AatpmXm3ZgG4-dGFRpLj4OnLcxsnG1_o41JZqokXbh_ym-HdYQ4Pif/exec";
-const CACHE_KEY="teacher_followup_today_v1";
-const EXPIRED_KEY="expired_teacher_lessons";
-const CACHE_TIME=5*60*1000;
-const LESSON_DURATION=60;
-const DAYS=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-function esc(v){
-return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function buildHeader(){
-let html="<tr><th>اسم المعلم</th><th>المادة</th>";
-for(let i=1;i<=20;i++)html+=`<th>الاشتراك ${i}</th><th>الموعد ${i}</th>`;
-document.getElementById("head").innerHTML=html+"</tr>";
-}
-function extractTodayTime(text,day){
-const parts=String(text||"").match(/\(([^()]*)\)/g)||[];
-for(const part of parts){
-if(part.includes(day)){
-const match=part.match(/(\d{1,2})[\/:](\d{2})\s*(am|pm)/i);
-if(match)return{hour:Number(match[1]),minute:Number(match[2]),period:match[3].toLowerCase(),display:match[1]+"/"+match[2]+match[3].toLowerCase()};
-}
-}
-return null;
-}
-function timeToMinutes(t){
-let h=t.hour%12;
-if(t.period==="pm")h+=12;
-return h*60+t.minute;
-}
-function getTimeClass(t){
-const now=new Date();
-const current=now.getHours()*60+now.getMinutes();
-const start=timeToMinutes(t);
-let diff=start-current;
-if(diff>720)diff-=1440;
-if(diff< -720)diff+=1440;
-if(diff<=0&&Math.abs(diff)<LESSON_DURATION)return"time-active";
-if(diff< -LESSON_DURATION)return"time-past";
-if(diff>0&&diff<=30)return"time-soon";
-return"time-normal";
-}
-function updateColors(){
-document.querySelectorAll(".time[data-time]").forEach(cell=>{
-const t=JSON.parse(cell.dataset.time);
-cell.className="time "+getTimeClass(t);
-});
-}
-function extractTeacherCode(name){
-const match=String(name||"").match(/\(([^()]*)\)\s*$/);
-return match?match[1].trim():"";
-}
-function saveExpiredLessons(data){
-const day=data.day||DAYS[new Date().getDay()];
-const expired=[];
-const seen=new Set();
-(data.items||[]).forEach(item=>{
-const time=extractTodayTime(item.appointment,day);
-if(!time||getTimeClass(time)!=="time-past")return;
-const record={
-teacher:item.teacher||"",
-teacherCode:extractTeacherCode(item.teacher),
-subject:item.subject||"",
-subscription:item.subscription||"",
-appointment:time.display
-};
-const key=record.teacher+"|"+record.subject+"|"+record.subscription+"|"+record.appointment;
-if(!seen.has(key)){
-seen.add(key);
-expired.push(record);
-}
-});
-try{
-localStorage.setItem(EXPIRED_KEY,JSON.stringify({
-date:new Date().toLocaleDateString("en-CA"),
-savedAt:Date.now(),
-items:expired
-}));
-}catch(e){}
-}
-function showData(data,fromCache=false){
-const day=data.day||DAYS[new Date().getDay()];
-document.getElementById("day").textContent=day;
-document.getElementById("date").textContent=data.date||"";
-const groups=new Map();
-(data.items||[]).forEach(item=>{
-const key=String(item.teacher||"")+"||"+String(item.subject||"");
-if(!groups.has(key))groups.set(key,{teacher:item.teacher||"",subject:item.subject||"",subs:[]});
-const t=extractTodayTime(item.appointment,day);
-if(!t)return;
-const sub=String(item.subscription||"").trim();
-if(groups.get(key).subs.some(x=>x.subscription===sub&&x.display===t.display))return;
-groups.get(key).subs.push({...t,subscription:sub});
-});
-const rows=[...groups.values()].filter(g=>g.subs.length);
-document.getElementById("count").textContent=rows.length;
-const body=document.getElementById("body");
-if(!rows.length){
-body.innerHTML='<tr><td colspan="42" class="empty">لا توجد مواعيد لهذا اليوم</td></tr>';
-}else{
-body.innerHTML=rows.map(g=>{
-let cells=`<td class="teacher">${esc(g.teacher)}</td><td>${esc(g.subject)}</td>`;
-for(let i=0;i<20;i++){
-const sub=g.subs[i];
-if(sub){
-const timeData=esc(JSON.stringify({hour:sub.hour,minute:sub.minute,period:sub.period}));
-cells+=`<td class="sub">${esc(sub.subscription)}</td><td class="time" data-time="${timeData}">${esc(sub.display)}</td>`;
-}else cells+="<td></td><td></td>";
-}
-return`<tr>${cells}</tr>`;
-}).join("");
-}
-updateColors();
-saveExpiredLessons(data);
-document.getElementById("status").textContent=fromCache?"تم عرض البيانات المحفوظة مؤقتًا":"تم تحديث البيانات من الشيت";
-}
-function readCache(){
-try{
-const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
-if(!cached)return null;
-const today=new Date().toLocaleDateString("en-CA");
-if(cached.date!==today)return null;
-if(Date.now()-cached.savedAt>CACHE_TIME)return null;
-return cached.data;
-}catch(e){return null}
-}
-function saveCache(data){
-try{
-localStorage.setItem(CACHE_KEY,JSON.stringify({date:new Date().toLocaleDateString("en-CA"),savedAt:Date.now(),data}));
-}catch(e){}
-}
-function loadToday(force=false){
-const button=document.getElementById("refresh");
-const status=document.getElementById("status");
-if(!force){
-const cached=readCache();
-if(cached){
-showData(cached,true);
-return;
-}
-}
-button.disabled=true;
-status.textContent="جاري جلب البيانات...";
-const callbackName="cb_"+Date.now();
-window[callbackName]=data=>{
-delete window[callbackName];
-saveCache(data);
-showData(data,false);
-button.disabled=false;
-script.remove();
-};
-const script=document.createElement("script");
-script.src=API_URL+"?callback="+callbackName+"&_="+Date.now();
-script.onerror=()=>{
-delete window[callbackName];
-status.textContent="تعذر الاتصال بالخادم";
-button.disabled=false;
-script.remove();
-};
-document.body.appendChild(script);
-setTimeout(()=>{
-if(window[callbackName]){
-delete window[callbackName];
-script.remove();
-status.textContent="انتهت مهلة الاتصال، حاول التحديث";
-button.disabled=false;
-}
-},25000);
-}
-buildHeader();
-loadToday();
-setInterval(updateColors,15000);
+const API_URL="https://script.google.com/macros/s/AKfycbxeFIWiddyhkXpgT2w8WlqqfjaDV--ovunr82nFbb1f1DVYKYTp0q28AgxeKW7JpEQEMQ/exec";
+const state={teacher:null,subscriptions:[],selectedSubscription:null,lessons:[],pendingLesson:null};
+const teacherIdInput=document.getElementById("teacherId");
+const teacherSendButton=document.getElementById("teacherSendButton");
+const teacherResponse=document.getElementById("teacherResponse");
+const teacherCard=document.getElementById("teacherCard");
+const subscriptionCard=document.getElementById("subscriptionCard");
+const subscriptionSelect=document.getElementById("subscriptionSelect");
+const subscriptionResponse=document.getElementById("subscriptionResponse");
+const lessonsCard=document.getElementById("lessonsCard");
+const lessonsHead=document.getElementById("lessonsHead");
+const lessonsBody=document.getElementById("lessonsBody");
+const addLessonButton=document.getElementById("addLessonButton");
+const sendArea=document.getElementById("sendArea");
+const sendLessonButton=document.getElementById("sendLessonButton");
+const lessonResponse=document.getElementById("lessonResponse");
+function showResponse(element,type,message){element.className="status "+type;element.textContent=message||""}
+function clearResponse(element){element.className="status";element.textContent=""}
+function setLoading(button,loading,normalText){button.disabled=loading;button.textContent=loading?"جارى الإرسال...":normalText}
+async function sendRequest(request){const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(request)});const text=await response.text();let result;try{result=JSON.parse(text)}catch(error){throw new Error("تعذر قراءة استجابة السيرفر")}return result}
+function resetTeacherData(){state.teacher=null;state.subscriptions=[];state.selectedSubscription=null;state.lessons=[];state.pendingLesson=null;teacherCard.classList.add("hidden");subscriptionCard.classList.add("hidden");lessonsCard.classList.add("hidden");subscriptionSelect.innerHTML='<option value="">اختر الطالب والاشتراك</option>';lessonsHead.innerHTML="";lessonsBody.innerHTML="";sendArea.classList.add("hidden");addLessonButton.disabled=false;clearResponse(subscriptionResponse);clearResponse(lessonResponse)}
+async function getTeacherData(){const teacherId=teacherIdInput.value.trim();resetTeacherData();clearResponse(teacherResponse);if(!teacherId){showResponse(teacherResponse,"error","لم يتم إدخال اى دى المعلم");return}if(!/^\d+$/.test(teacherId)){showResponse(teacherResponse,"error","اى دى المعلم غير صحيح");return}setLoading(teacherSendButton,true,"إرسال");try{const result=await sendRequest({page:"teachers",action:"get_teacher_data",teacherId:teacherId});if(!result||result.success!==true){showResponse(teacherResponse,"error",result&&result.message?result.message:"حدث خطأ أثناء جلب بيانات المعلم");return}if(!result.data||!result.data.teacher){showResponse(teacherResponse,"error","لم تصل بيانات المعلم من السيرفر");return}state.teacher=result.data.teacher;state.subscriptions=Array.isArray(result.data.subscriptions)?result.data.subscriptions:[];document.getElementById("teacherName").textContent=state.teacher.name||"";document.getElementById("teacherCode").textContent=state.teacher.code||"";document.getElementById("teacherSubject").textContent=state.teacher.subject||"";document.getElementById("teacherWhatsapp").textContent=state.teacher.whatsapp||"";teacherCard.classList.remove("hidden");subscriptionCard.classList.remove("hidden");subscriptionSelect.innerHTML='<option value="">اختر الطالب والاشتراك</option>';state.subscriptions.forEach(function(subscription,index){const option=document.createElement("option");option.value=String(index);option.textContent=subscription.studentName+" | كود الطالب: "+subscription.studentCode+" | الاشتراك: "+subscription.subscriptionNumber;subscriptionSelect.appendChild(option)});showResponse(teacherResponse,"success",result.message||"تم جلب بيانات المعلم بنجاح");if(state.subscriptions.length===0)showResponse(subscriptionResponse,"error","لا توجد اشتراكات لهذا المعلم")}catch(error){showResponse(teacherResponse,"error",error.message||"تعذر الاتصال بالسيرفر")}finally{setLoading(teacherSendButton,false,"إرسال")}}
+async function getStudentLessons(){const selectedIndex=subscriptionSelect.value;state.selectedSubscription=null;state.lessons=[];state.pendingLesson=null;lessonsCard.classList.add("hidden");lessonsHead.innerHTML="";lessonsBody.innerHTML="";sendArea.classList.add("hidden");addLessonButton.disabled=false;clearResponse(lessonResponse);clearResponse(subscriptionResponse);if(selectedIndex==="")return;const subscription=state.subscriptions[Number(selectedIndex)];if(!subscription){showResponse(subscriptionResponse,"error","الاشتراك المحدد غير موجود");return}state.selectedSubscription=subscription;showResponse(subscriptionResponse,"loading","جارى التحقق من بيانات الطالب والاشتراك...");try{const result=await sendRequest({page:"teachers",action:"get_student_lessons",teacherName:state.teacher.name,teacherCode:state.teacher.code,studentName:subscription.studentName,studentCode:subscription.studentCode,subscriptionNumber:subscription.subscriptionNumber});if(!result||result.success!==true){showResponse(subscriptionResponse,"error",result&&result.message?result.message:"حدث خطأ أثناء جلب الحصص");return}if(!result.data){showResponse(subscriptionResponse,"error","لم تصل بيانات الحصص من السيرفر");return}state.lessons=Array.isArray(result.data.lessons)?result.data.lessons:[];renderLessons();lessonsCard.classList.remove("hidden");showResponse(subscriptionResponse,"success",result.message||"تم جلب الحصص بنجاح")}catch(error){showResponse(subscriptionResponse,"error",error.message||"تعذر الاتصال بالسيرفر")}}
+function renderLessons(){lessonsHead.innerHTML="";lessonsBody.innerHTML="";if(state.lessons.length===0){const th=document.createElement("th");th.textContent="الحصص";lessonsHead.appendChild(th);const td=document.createElement("td");td.textContent="لا توجد حصص مسجلة";lessonsBody.appendChild(td);return}state.lessons.forEach(function(lesson,index){const th=document.createElement("th");th.className="lesson-number";th.textContent="الحصة "+(index+1);lessonsHead.appendChild(th);const td=document.createElement("td");td.textContent=lesson;lessonsBody.appendChild(td)})}
+function getArabicLessonNumber(number){const values=["الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة","الثامنة","التاسعة","العاشرة","الحادية عشرة","الثانية عشرة","الثالثة عشرة","الرابعة عشرة","الخامسة عشرة","السادسة عشرة","السابعة عشرة","الثامنة عشرة","التاسعة عشرة","العشرون","الحادية والعشرون","الثانية والعشرون","الثالثة والعشرون","الرابعة والعشرون","الخامسة والعشرون","السادسة والعشرون","السابعة والعشرون","الثامنة والعشرون","التاسعة والعشرون","الثلاثون"];return values[number-1]||String(number)}
+function getCurrentDate(){const date=new Date();const day=String(date.getDate()).padStart(2,"0");const month=String(date.getMonth()+1).padStart(2,"0");return day+"-"+month}
+function addLessonToTable(){if(!state.teacher||!state.selectedSubscription)return;if(state.pendingLesson)return;if(state.lessons.length>=30){showResponse(lessonResponse,"error","تم الوصول إلى الحد الأقصى وهو 30 حصة");return}const lessonNumber=state.lessons.length+1;state.pendingLesson="("+getArabicLessonNumber(lessonNumber)+"/"+getCurrentDate()+")";state.lessons.push(state.pendingLesson);renderLessons();addLessonButton.disabled=true;sendArea.classList.remove("hidden");clearResponse(lessonResponse);showResponse(lessonResponse,"loading","تم تجهيز الحصة الجديدة، اضغط إرسال الحصة لتأكيد الإضافة")}
+async function sendLesson(){if(!state.teacher||!state.selectedSubscription||!state.pendingLesson){showResponse(lessonResponse,"error","لا توجد حصة جاهزة للإرسال");return}const lessonToSend=state.pendingLesson;setLoading(sendLessonButton,true,"إرسال الحصة");addLessonButton.disabled=true;try{const result=await sendRequest({page:"teachers",action:"add_student_lesson",teacherName:state.teacher.name,teacherCode:state.teacher.code,studentName:state.selectedSubscription.studentName,studentCode:state.selectedSubscription.studentCode,subscriptionNumber:state.selectedSubscription.subscriptionNumber,lesson:lessonToSend});if(!result||result.success!==true){state.lessons.pop();state.pendingLesson=null;renderLessons();showResponse(lessonResponse,"error",result&&result.message?result.message:"حدث خطأ أثناء إرسال الحصة");addLessonButton.disabled=false;return}state.pendingLesson=null;sendArea.classList.add("hidden");addLessonButton.disabled=true;showResponse(lessonResponse,"success",result.message||"تمت إضافة الحصة بنجاح")}catch(error){showResponse(lessonResponse,"error",error.message||"تعذر الاتصال بالسيرفر")}finally{setLoading(sendLessonButton,false,"إرسال الحصة")}}
+const expiredClock=document.getElementById("expiredClock");
+const expiredBanner=document.getElementById("expiredBanner");
+const expiredTableBody=document.getElementById("expiredTableBody");
+const expiredClose=document.getElementById("expiredClose");
+function loadExpiredLessons(){expiredTableBody.innerHTML="";let saved;try{saved=JSON.parse(localStorage.getItem("expired_teacher_lessons")||"{}")}catch(error){saved={}}const items=Array.isArray(saved.items)?saved.items:[];if(!items.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=4;td.className="expired-empty";td.textContent="لا توجد حصص منتهية محفوظة";tr.appendChild(td);expiredTableBody.appendChild(tr);return}items.forEach(function(item){const tr=document.createElement("tr");const teacherCell=document.createElement("td");teacherCell.textContent=item.teacher||"معلم غير معروف";const subjectCell=document.createElement("td");subjectCell.textContent=item.subject||"";const studentCell=document.createElement("td");studentCell.textContent=item.studentName||item.subscription||"";const appointmentCell=document.createElement("td");appointmentCell.textContent=item.appointment||"";tr.append(teacherCell,subjectCell,studentCell,appointmentCell);tr.addEventListener("click",function(){const match=String(item.teacher||"").match(/\((\d+)\)\s*$/);if(!match){showResponse(teacherResponse,"error","لم يتم العثور على كود المعلم في الاسم");expiredBanner.classList.add("hidden");return}teacherIdInput.value=match[1];expiredBanner.classList.add("hidden");teacherIdInput.focus()});expiredTableBody.appendChild(tr)})}
+expiredClock.addEventListener("click",function(){loadExpiredLessons();expiredBanner.classList.toggle("hidden")});
+expiredClose.addEventListener("click",function(){expiredBanner.classList.add("hidden")});
+teacherSendButton.addEventListener("click",getTeacherData);
+subscriptionSelect.addEventListener("change",getStudentLessons);
+addLessonButton.addEventListener("click",addLessonToTable);
+sendLessonButton.addEventListener("click",sendLesson);
+teacherIdInput.addEventListener("keydown",function(event){if(event.key==="Enter")getTeacherData()});
 </script>
+<script src="auth.js"></script>
 </body>
 </html>
