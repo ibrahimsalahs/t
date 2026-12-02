@@ -33,7 +33,7 @@ tbody tr:hover{background:#e9f6f8}
 .time-active{color:#14532d!important;animation:softGlow 2.2s ease-in-out infinite}
 @keyframes softGlow{
 0%,100%{background:#f8fafc;box-shadow:inset 0 0 0 rgba(34,197,94,0)}
-50%{background:#079f38;box-shadow:inset 0 0 8px rgba(34,197,94,.22)}
+50%{background:#0ad94e;box-shadow:inset 0 0 8px rgba(34,197,94,.22)}
 }
 .empty{padding:35px;text-align:center;color:#7b8795}
 footer{text-align:center;color:#94a3b8;font-size:10px;padding:14px}
@@ -77,6 +77,7 @@ th,td{padding:8px 6px}
 <script>
 const API_URL="https://script.google.com/macros/s/AKfycbx76bfzCCjjb3AatpmXm3ZgG4-dGFRpLj4OnLcxsnG1_o41JZqokXbh_ym-HdYQ4Pif/exec";
 const CACHE_KEY="teacher_followup_today_v1";
+const EXPIRED_KEY="expired_teacher_lessons";
 const CACHE_TIME=5*60*1000;
 const LESSON_DURATION=60;
 const DAYS=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
@@ -121,6 +122,38 @@ const t=JSON.parse(cell.dataset.time);
 cell.className="time "+getTimeClass(t);
 });
 }
+function extractTeacherCode(name){
+const match=String(name||"").match(/\(([^()]*)\)\s*$/);
+return match?match[1].trim():"";
+}
+function saveExpiredLessons(data){
+const day=data.day||DAYS[new Date().getDay()];
+const expired=[];
+const seen=new Set();
+(data.items||[]).forEach(item=>{
+const time=extractTodayTime(item.appointment,day);
+if(!time||getTimeClass(time)!=="time-past")return;
+const record={
+teacher:item.teacher||"",
+teacherCode:extractTeacherCode(item.teacher),
+subject:item.subject||"",
+subscription:item.subscription||"",
+appointment:time.display
+};
+const key=record.teacher+"|"+record.subject+"|"+record.subscription+"|"+record.appointment;
+if(!seen.has(key)){
+seen.add(key);
+expired.push(record);
+}
+});
+try{
+localStorage.setItem(EXPIRED_KEY,JSON.stringify({
+date:new Date().toLocaleDateString("en-CA"),
+savedAt:Date.now(),
+items:expired
+}));
+}catch(e){}
+}
 function showData(data,fromCache=false){
 const day=data.day||DAYS[new Date().getDay()];
 document.getElementById("day").textContent=day;
@@ -154,6 +187,7 @@ return`<tr>${cells}</tr>`;
 }).join("");
 }
 updateColors();
+saveExpiredLessons(data);
 document.getElementById("status").textContent=fromCache?"تم عرض البيانات المحفوظة مؤقتًا":"تم تحديث البيانات من الشيت";
 }
 function readCache(){
